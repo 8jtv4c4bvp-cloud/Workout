@@ -692,6 +692,78 @@
     margin-top: 4px;
   }
   .attr-line a { color: var(--muted); }
+  .sched-widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .sched-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sched-title { font-size: 13.5px; font-weight: 800; }
+  .sched-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sched-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+  }
+  .sched-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+    flex: 1;
+  }
+  .sched-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .sched-text.done {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .sched-del {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .sched-add {
+    display: grid;
+    grid-template-columns: 74px 1fr auto;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .sched-add input {
+    padding: 7px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+  }
 </style>
 </head>
 <body>
@@ -704,6 +776,20 @@
       <div class="attr-line"><a href="https://developer.apple.com/weatherkit/data-source-attribution/"> Weather</a> · <a href="https://www.airkorea.or.kr/">AirKorea</a></div>
     </div>
     <a class="kakao-btn" href="kakaotalk://">💬 카톡 열기</a>
+  </section>
+
+  <!-- Today's Schedule Widget -->
+  <section class="sched-widget">
+    <div class="sched-head">
+      <div class="sched-title">📅 오늘의 스케줄</div>
+      <span style="font-size:11px;color:var(--muted);" id="schedCount"></span>
+    </div>
+    <div class="sched-list" id="schedList"></div>
+    <div class="sched-add">
+      <input type="text" id="schedTimeIn" placeholder="19:00" aria-label="시간">
+      <input type="text" id="schedTextIn" placeholder="일정 추가 (예: 대리 출근)" aria-label="일정 내용">
+      <button class="btn btn-sm" id="schedAddBtn">추가</button>
+    </div>
   </section>
 
   <!-- Daily Bodybuilder & Motivation Hero -->
@@ -1486,9 +1572,67 @@
   }
 
   renderWeight();
+  renderSchedule();
   renderTimeHistory();
   renderTabs();
   renderDay();
+
+  // Today's Schedule Widget
+  function getDefaultSchedule() {
+    return [
+      { id: 's1', time: '오늘', text: '운동 루틴 5세트 + 유산소 완주', done: false },
+      { id: 's2', time: '09:15', text: '한·일 오전장 체크 (평일)', done: false },
+      { id: 's3', time: '14:30', text: '한국 마감 수급 체크 (평일)', done: false },
+      { id: 's4', time: '12/14', text: 'SGT7233 기말과제 (심방노트 3종) 제출 마감', done: false }
+    ];
+  }
+  function renderSchedule() {
+    const items = getJSON('workout_today_schedule', getDefaultSchedule());
+    const listEl = document.getElementById('schedList');
+    const doneCnt = items.filter(x => x.done).length;
+    document.getElementById('schedCount').textContent = `${doneCnt}/${items.length} 완료`;
+    listEl.innerHTML = items.map(item => `
+      <div class="sched-item">
+        <div class="sched-left" data-id="${item.id}">
+          <span>${item.done ? '✅' : '⬜'}</span>
+          <span class="sched-time">${item.time}</span>
+          <span class="sched-text ${item.done ? 'done' : ''}">${item.text}</span>
+        </div>
+        <button class="sched-del" data-del="${item.id}" aria-label="삭제">✕</button>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.sched-left').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-id');
+        const next = getJSON('workout_today_schedule', getDefaultSchedule()).map(x =>
+          x.id === id ? { ...x, done: !x.done } : x
+        );
+        setJSON('workout_today_schedule', next);
+        renderSchedule();
+      });
+    });
+    listEl.querySelectorAll('.sched-del').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-del');
+        const next = getJSON('workout_today_schedule', getDefaultSchedule()).filter(x => x.id !== id);
+        setJSON('workout_today_schedule', next);
+        renderSchedule();
+      });
+    });
+  }
+  document.getElementById('schedAddBtn').addEventListener('click', () => {
+    const time = document.getElementById('schedTimeIn').value.trim() || '오늘';
+    const text = document.getElementById('schedTextIn').value.trim();
+    if (!text) return showToast('일정 내용을 입력해 주세요');
+    const items = getJSON('workout_today_schedule', getDefaultSchedule());
+    items.push({ id: 's_' + Date.now(), time, text, done: false });
+    setJSON('workout_today_schedule', items);
+    document.getElementById('schedTimeIn').value = '';
+    document.getElementById('schedTextIn').value = '';
+    renderSchedule();
+    showToast('일정 추가됨!');
+  });
 
   // Workout Timer & Time Log
   let timerSec = Number(sessionStorage.getItem('workout_timer_sec') || 0);

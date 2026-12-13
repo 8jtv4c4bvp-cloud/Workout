@@ -1,6 +1,6 @@
 /* 운동 코치 Service Worker — 앱 껍데기(index, 아이콘)를 미리 받아 두고,
    히어로 사진은 처음 볼 때 캐시한다. 기록은 원래부터 이 브라우저(localStorage)에만 있다. */
-var CACHE = 'workout-coach-v2';
+var CACHE = 'workout-coach-v3';
 var PRECACHE = ['./', './index.html', './icon-180.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', function (event) {
