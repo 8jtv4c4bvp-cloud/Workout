@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>나만의 운동 코치</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="운동 코치">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ea580c">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #f0eee9;
+    --text: #161615;
+    --muted: #6c6a64;
+    --border: #e2dfd7;
+    --accent: #ea580c;
+    --accent-soft: #fff1e8;
+    --accent-2: #059669;
+    --accent-2-soft: #ecfdf5;
+    --warn: #d97706;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111214;
+      --surface: #1a1c20;
+      --surface-2: #24272d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2d3139;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.14);
+      --accent-2: #34d399;
+      --accent-2-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .title-box h1 {
+    margin: 0;
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+  }
+  .title-box p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .date-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Weight Goal Banner */
+  .goal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .goal-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .weight-numbers {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .weight-now {
+    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .weight-unit { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .weight-target { font-size: 13px; color: var(--muted); }
+  .weight-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .weight-input-row input {
+    width: 76px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    text-align: center;
+  }
+  .btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    white-space: nowrap;
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .progress-track {
+    margin-top: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+  .goal-meta {
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .goal-meta strong { color: var(--text); }
+
+  /* Tabs */
+  .tabs-wrap {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 9px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .tab-btn span {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    margin-top: 1px;
+    opacity: 0.85;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Grid layout on wide screens */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 740px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid .full-span { grid-column: 1 / -1; }
+  }
+
+  /* Exercise Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .ex-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ex-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .ex-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ex-badge.body { background: var(--accent-soft); color: var(--accent); }
+  .ex-badge.barbell { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+  .ex-badge.abs { background: var(--accent-2-soft); color: var(--accent-2); }
+  .ex-badge.cardio { background: rgba(168, 85, 247, 0.14); color: #9333ea; }
+  @media (prefers-color-scheme: dark) {
+    .ex-badge.barbell { color: #60a5fa; }
+    .ex-badge.cardio { color: #c084fc; }
+  }
+
+  /* AI Challenge Box */
+  .ai-box {
+    background: var(--accent-soft);
+    border: 1px dashed var(--accent);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 11px;
+    font-size: 12.5px;
+  }
+  .ai-box.cleared {
+    background: var(--accent-2-soft);
+    border-color: var(--accent-2);
+  }
+  .ai-box-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .ai-box.cleared .ai-box-top { color: var(--accent-2); }
+  .ai-box p { margin: 0; color: var(--text); font-size: 12px; }
+
+  /* 5-Set Grid */
+  .sets-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .set-cell {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px;
+    text-align: center;
+    min-width: 0;
+  }
+  .set-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .set-input {
+    width: 100%;
+    border: 0;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6px 2px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .set-sub {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .barbell-kg {
+    margin-bottom: 4px;
+    font-size: 12px;
+    padding: 4px 2px;
+    color: var(--accent);
+  }
+  .ex-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ex-foot strong {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+  }
+
+  /* Running Pace Guide */
+  .pace-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .pace-box {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+  }
+  .pace-box h4 {
+    margin: 0 0 4px;
+    font-size: 13px;
+  }
+  .pace-speed {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .pace-box p {
+    margin: 4px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .interval-bar {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .cardio-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Add Exercise Form */
+  .add-form {
+    display: grid;
+    grid-template-columns: 1fr 110px auto;
+    gap: 8px;
+    align-items: end;
+  }
+  @media (max-width: 520px) {
+    .add-form { grid-template-columns: 1fr 1fr; }
+    .add-form button { grid-column: 1 / -1; }
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .hist-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border-radius: 8px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #18181b;
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .timer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .timer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .timer-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .timer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .timer-actions input {
+    width: 68px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-align: center;
+  }
+  .rest-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-width: 560px;
+    margin: 0 auto;
+    background: #18181b;
+    color: #fff;
+    border-radius: 16px;
+    padding: 11px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    z-index: 60;
+  }
+  .rest-bar.active { display: flex; }
+  .rest-bar.done { background: var(--accent-2); }
+  .rest-sec {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .rest-btns { display: flex; gap: 6px; }
+  .rest-btns button {
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    cursor: pointer;
+  }
+  .cardio-timer-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .cardio-timer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cardio-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .coach-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .hero-banner {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    min-height: 175px;
+    background: #111;
+    box-shadow: var(--shadow);
+  }
+  .hero-banner img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.62);
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.82) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px 14px;
+    color: #fff;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(234, 88, 12, 0.9);
+    color: #fff;
+  }
+  .hero-next-btn {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(0,0,0,0.45);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hero-quote {
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 19px;
+    line-height: 1.3;
+    margin: 0 0 4px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .hero-sub {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.82);
+  }
+  .music-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .music-pick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .music-pick-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    margin: 0 0 2px;
+  }
+  .music-pick-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .yt-btn {
+    display: inline-block;
+    text-decoration: none;
+    background: #dc2626;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .music-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-top: 8px;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .music-chips::-webkit-scrollbar { display: none; }
+  .music-chip {
+    flex: 0 0 auto;
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .util-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .live-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .weather-pill {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .weather-pill strong { color: var(--text); }
+  .kakao-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    background: #fee500;
+    color: #191919;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .attr-line {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .attr-line a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Live Clock, Weather & KakaoTalk Bar -->
+  <section class="util-strip">
+    <div>
+      <div class="live-clock" id="liveClock">--:--:--</div>
+      <div class="weather-pill">☁️ 용인 역북동 <strong>7°C</strong> (체감 6° · 미세 좋음 · 밤 비 소식)</div>
+      <div class="attr-line"><a href="https://developer.apple.com/weatherkit/data-source-attribution/"> Weather</a> · <a href="https://www.airkorea.or.kr/">AirKorea</a></div>
+    </div>
+    <a class="kakao-btn" href="kakaotalk://">💬 카톡 열기</a>
+  </section>
+
+  <!-- Daily Bodybuilder & Motivation Hero -->
+  <section class="hero-banner">
+    <img id="heroImg" src="hero-1.png" alt="오늘의 동기부여">
+    <div class="hero-overlay">
+      <div class="hero-top">
+        <span class="hero-tag">🔥 TODAY'S MOTIVATION</span>
+        <button class="hero-next-btn" id="heroNextBtn">↻ 다른 명언</button>
+      </div>
+      <div>
+        <p class="hero-quote" id="heroQuote"></p>
+        <div class="hero-sub" id="heroAuthor"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="header">
+    <div class="title-box">
+      <h1>🏋️ 나만의 운동 코치</h1>
+      <p>179cm · 5세트 AI 증량 도전 &amp; 지방연소 러닝</p>
+    </div>
+    <div class="date-pill" id="todayLabel"></div>
+  </div>
+
+  <!-- Weight & Goal Card -->
+  <section class="goal-card">
+    <div class="goal-top">
+      <div>
+        <div class="weight-numbers">
+          <span class="weight-now" id="currentWeightText">95.0</span>
+          <span class="weight-unit">kg</span>
+          <span class="weight-target">→ 목표 <strong>76.0kg</strong> (-19kg · 내년 안)</span>
+        </div>
+      </div>
+      <div class="weight-input-row">
+        <input type="number" step="0.1" id="weightInput" value="95.0" aria-label="오늘 체중">
+        <button class="btn" id="saveWeightBtn">체중 기록</button>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="weightProgress" style="width: 0%"></div>
+    </div>
+    <div class="goal-meta">
+      <span id="remainText">남은 감량: <strong>19.0kg</strong></span>
+      <span>감량 식단 기준: <strong>2,150~2,250 kcal · 단백질 155g</strong></span>
+    </div>
+  </section>
+
+  <!-- Workout Time Tracker -->
+  <section class="timer-card">
+    <div class="timer-row">
+      <div>
+        <div style="font-size:12px;color:var(--muted);font-weight:700;">⏱️ 오늘 운동 시간</div>
+        <div class="timer-clock" id="timerDisplay">00:00:00</div>
+      </div>
+      <div class="timer-actions">
+        <button class="btn btn-sm" id="timerToggleBtn">시작</button>
+        <button class="btn btn-ghost btn-sm" id="timerResetBtn">초기화</button>
+        <input type="number" id="manualMinInput" placeholder="분" min="1" aria-label="운동 시간(분)">
+        <button class="btn btn-sm" id="saveTimeBtn">시간 저장</button>
+      </div>
+    </div>
+    <div class="history-list" id="timeHistoryList"></div>
+  </section>
+
+  <!-- Hip-Hop Workout YouTube Recommender -->
+  <section class="music-card">
+    <div class="timer-row">
+      <div style="font-size:13px;font-weight:800;">🎧 오늘의 힙합 운동 유튜브</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" id="shuffleMusicBtn">🎲 다른 추천</button>
+        <a class="btn btn-sm" style="text-decoration:none;" href="prompt:나만의 운동 코치 앱에 오늘 운동할 때 들을 새로운 힙합 운동 유튜브 추천곡 찾아서 업데이트해줘">🔄 새로 찾아줘</a>
+      </div>
+    </div>
+    <div class="music-pick">
+      <div style="min-width:0;">
+        <div class="music-pick-title" id="musicTitle">AOMG · DJ ROOTS 운동 힙합 플리</div>
+        <div class="music-pick-sub" id="musicSub">55분 논스톱 · 국힙·트랩 그루브</div>
+      </div>
+      <a class="yt-btn" id="musicLink" href="https://www.youtube.com/watch?v=MC-GB-9gkl4">▶ 유튜브 열기</a>
+    </div>
+    <div class="music-chips" id="musicChips">
+      <a class="music-chip" href="https://www.youtube.com/watch?v=MC-GB-9gkl4">🔥 AOMG DJ ROOTS</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=VuytDrptRlo">▶ 때껄룩 10kg 러닝</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=2fo_9usfaj8">▶ 국힙 히트곡 믹스</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=W1m00u2VnHI">▶ K-힙합 붐뱁·트랩</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=Jk4jteWm-Ws">▶ NEFFEX 힙합 짐</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=tKzfORciDjY">▶ Aggressive 힙합</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=br5CFytcVpw">▶ 하드 랩 50곡</a>
+      <a class="music-chip" href="https://www.youtube.com/watch?v=-LUJOanNOoY">▶ 에미넴·투팍·DMX</a>
+      <a class="music-chip" href="https://www.youtube.com/playlist?list=PLV3-VaS2sVqkEsOsXJv5BSzdk3pJQaLc1">▶ 켄드릭·드레이크 50곡</a>
+    </div>
+  </section>
+
+  <!-- Split Tabs -->
+  <div class="tabs-wrap" id="dayTabs"></div>
+
+  <!-- Main Content -->
+  <div class="grid" id="mainGrid"></div>
+</div>
+<div class="rest-bar" id="restBar">
+  <div>
+    <div style="font-size:11px;opacity:0.8;" id="restLabel">세트 간 휴식</div>
+    <div class="rest-sec" id="restSec">01:00</div>
+  </div>
+  <div class="rest-btns">
+    <button id="restMinusBtn">-15초</button>
+    <button id="restPlusBtn">+15초</button>
+    <button id="restRestartBtn">1분 다시</button>
+    <button id="restCloseBtn">닫기</button>
+  </div>
+</div>
+<div class="toast" id="toast">저장했어요</div>
+
+<script>
+(function() {
+  const DAYS = [
+    {
+      id: 'day1',
+      name: 'Day 1 · 철봉·이두',
+      sub: '등·복근 · 러닝 30분',
+      exercises: [
+        { id: 'pullup', name: '철봉 풀업 (맨손)', type: 'body', unit: '회', defaultTarget: [6,6,5,5,4] },
+        { id: 'barbell_curl', name: '덤벨 이두컬', type: 'barbell', unit: '회', defaultKg: 10, defaultTarget: [12,12,10,10,10] },
+        { id: 'abs_crunch', name: '크런치 (복근)', type: 'abs', unit: '회', defaultTarget: [20,20,20,15,15] },
+        { id: 'run_30_d4', name: '러닝 30분', type: 'cardio', targetMin: 30, mode: 'run' }
+      ]
+    },
+    {
+      id: 'day2',
+      name: 'Day 2 · 푸쉬·복근',
+      sub: '딥숄승 · 러닝 30분',
+      exercises: [
+        { id: 'pushup', name: '푸시업 (맨손)', type: 'body', unit: '회', defaultTarget: [15,15,12,12,10] },
+        { id: 'dips', name: '딥스 (맨손)', type: 'body', unit: '회', defaultTarget: [10,10,8,8,8] },
+        { id: 'barbell_shoulder', name: '덤벨 숄더프레스', type: 'barbell', unit: '회', defaultKg: 12, defaultTarget: [10,10,10,8,8] },
+        { id: 'barbell_shrug', name: '덤벨 슈러그 (승모)', type: 'barbell', unit: '회', defaultKg: 16, defaultTarget: [12,12,12,12,12] },
+        { id: 'abs_vup', name: 'V업 / 레그레이즈 (복근)', type: 'abs', unit: '회', defaultTarget: [15,15,15,12,12] },
+        { id: 'run_30', name: '러닝 30분', type: 'cardio', targetMin: 30, mode: 'run' }
+      ]
+    },
+    {
+      id: 'day3',
+      name: 'Day 3 · 스쿼·런지',
+      sub: '하체 · 러닝 40분',
+      exercises: [
+        { id: 'squat_body', name: '맨몸 스쿼트', type: 'body', unit: '회', defaultTarget: [25,25,20,20,20] },
+        { id: 'squat_barbell', name: '덤벨 스쿼트', type: 'barbell', unit: '회', defaultKg: 16, defaultTarget: [10,10,10,8,8] },
+        { id: 'lunge_body', name: '런지 (좌우 합산)', type: 'body', unit: '회', defaultTarget: [20,20,20,16,16] },
+        { id: 'run_40', name: '러닝 40분', type: 'cardio', targetMin: 40, mode: 'run' }
+      ]
+    },
+    {
+      id: 'day4',
+      name: 'Day 4 · 회복·걷기',
+      sub: '스트레칭 · 빠른걷기 40분',
+      exercises: [
+        { id: 'plank', name: '플랭크 (복근 코어)', type: 'abs', unit: '초', defaultTarget: [45,45,40,40,35] },
+        { id: 'walk_40', name: '빠른걷기 40분 + 스트레칭', type: 'cardio', targetMin: 40, mode: 'walk' }
+      ]
+    }
+  ];
+
+  const todayStr = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  document.getElementById('todayLabel').textContent = todayStr;
+
+  function updateClock() {
+    const t = new Date().toLocaleTimeString('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    document.getElementById('liveClock').textContent = `${todayStr} ${t}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const HERO_CORE = [
+    { img: 'hero-1.png', quote: '힘들다고 멈추는 순간 성장은 끝난다. 마지막 1회가 몸을 바꾼다.', sub: '95kg → 76kg 프로젝트' },
+    { img: 'hero-2.png', quote: '무게는 거짓말을 하지 않는다. 오늘 든 덤벨이 내일의 어깨를 만든다.', sub: '아놀드 마인드셋' },
+    { img: 'hero-3.png', quote: '느려도 괜찮다. 어제보다 한 발 더 뛴 사람이 결국 76kg에 도착한다.', sub: '지방연소 유산소' },
+    { img: 'hero-4.png', quote: '복근은 주방에서 만들고, 라인은 마지막 한 세트에서 완성된다.', sub: '단백질 155g · 5세트' },
+    { img: 'hero-1.png', quote: '모두가 변하고 싶어 하지만, 무거운 쇠를 들고 뛰는 사람만 가진다.', sub: '로니 콜먼 · Light weight!' },
+    { img: 'hero-2.png', quote: '기분이 안 내킬 때 하는 운동이 진짜 실력을 만든다.', sub: '오늘도 5세트 클리어' },
+    { img: 'hero-3.png', quote: '땀은 지방이 울면서 몸 밖으로 나가는 소리다.', sub: '러닝 30~40분 지방연소' },
+    { img: 'hero-4.png', quote: '1년 뒤의 내가 오늘의 나에게 고마워하게 만들자.', sub: '내년 안 목표 76kg' },
+    { img: 'hero-1.png', quote: '완벽한 날을 기다리지 마라. 오늘 땀 흘린 30분이 전부다.', sub: '꾸준함의 힘' },
+    { img: 'hero-2.png', quote: '거울 속의 나보다 강한 적은 없다. 어제의 기록만 넘기자.', sub: 'AI 증량 도전' },
+    { img: 'hero-3.png', quote: '숨이 찰수록 심장은 강해지고 체지방은 타들어간다.', sub: 'Zone 2 & 인터벌' },
+    { img: 'hero-4.png', quote: '작심삼일을 백 번 반복하면 그게 300일이다. 오늘도 시작하자.', sub: '매일 루틴' }
+  ];
+  const HERO_PARTS_A = [
+    '오늘의 한 세트가', '포기하지 않는 1분이', '묵묵히 버틴 5세트가', '오늘 흘린 땀방울이',
+    '흔들리지 않는 루틴이', '마지막 한 개의 반복이', '오늘의 절제와 식단이', '어제를 이긴 오늘이',
+    '멈추지 않는 발걸음이', '땀에 젖은 티셔츠가', '끝까지 해낸 의지가', '오늘의 30분 러닝이',
+    '단단해진 호흡이', '무게를 이겨낸 팔이', '흔들림 없는 코어가', '스스로와의 약속이',
+    '더 가벼워질 내일이', '76kg을 향한 집념이', '지금 이 순간의 집중이', '오늘의 작은 승리가',
+    '게으름을 이긴 아침이', '꾸준히 쌓인 기록이', '고비를 넘긴 정신력이', '한계를 밀어낸 힘으로',
+    '다시 일어선 오늘이', '포기 대신 선택한 땀이', '묵직한 덤벨의 감각이', '달리는 두 다리의 리듬이',
+    '몸을 바꾸는 유일한 길이', '내년 안 목표를 현실로 만드는 힘이', '가장 정직한 투자'
+  ];
+  const HERO_PARTS_B = [
+    '내일의 76kg을 만든다.', '당신의 몸을 완전히 바꾼다.', '결국 지방을 태워 없앤다.',
+    '가장 확실한 결과를 데려온다.', '평생 가는 체력을 세운다.', '거울 앞의 자신감을 키운다.',
+    '남들과 다른 내일을 연다.', '모든 핑계를 잠재운다.', '목표 체중까지 데려다준다.',
+    '가장 멋있는 변화를 만든다.', '진짜 강한 나를 깨운다.', '승리의 습관이 된다.'
+  ];
+  const HERO_ITEMS = [...HERO_CORE];
+  for (let i = 0; HERO_ITEMS.length < 365; i++) {
+    const a = HERO_PARTS_A[i % HERO_PARTS_A.length];
+    const b = HERO_PARTS_B[Math.floor(i / HERO_PARTS_A.length) % HERO_PARTS_B.length];
+    const imgs = ['hero-1.png', 'hero-2.png', 'hero-3.png', 'hero-4.png'];
+    HERO_ITEMS.push({
+      img: imgs[HERO_ITEMS.length % 4],
+      quote: `${a} ${b}`,
+      sub: '95kg → 76kg 프로젝트'
+    });
+  }
+  const nowKst = new Date(Date.now() + 9 * 3600 * 1000);
+  const startOfYear = new Date(Date.UTC(nowKst.getUTCFullYear(), 0, 0));
+  const dayOfYear = Math.floor((nowKst - startOfYear) / 86400000);
+  let heroIdx = dayOfYear % 365;
+  function renderHero() {
+    const item = HERO_ITEMS[heroIdx % 365];
+    document.getElementById('heroImg').src = item.img;
+    document.getElementById('heroQuote').textContent = `"${item.quote}"`;
+    document.getElementById('heroAuthor').textContent = item.sub;
+  }
+  renderHero();
+  document.getElementById('heroNextBtn').addEventListener('click', () => {
+    heroIdx = (heroIdx + 1) % 365;
+    renderHero();
+  });
+
+  // Hip-Hop YouTube Recommendations (365종)
+  const VERIFIED_HIPHOP = [
+    { title: 'AOMG · DJ ROOTS 운동 힙합 플리', sub: '55분 논스톱 · 국힙·트랩 그루브', url: 'https://www.youtube.com/watch?v=MC-GB-9gkl4' },
+    { title: '때껄룩 · 10kg 감량 러닝 플리 (광고없음)', sub: '3시간 논스톱 · 유산소 최적화', url: 'https://www.youtube.com/watch?v=VuytDrptRlo' },
+    { title: '국힙 최고 히트곡 디제이 믹스셋', sub: '49분 · 90년대~최신 국힙 믹스', url: 'https://www.youtube.com/watch?v=2fo_9usfaj8' },
+    { title: 'Korean Hip-Hop · 붐뱁 & 트랩 58분', sub: '깔끔한 비트 · 웨이트/러닝', url: 'https://www.youtube.com/watch?v=W1m00u2VnHI' },
+    { title: 'NEFFEX · 힙합 & 트랩 짐 트레이닝 믹스', sub: '1시간 논스톱 · 고에너지 리프팅/러닝', url: 'https://www.youtube.com/watch?v=Jk4jteWm-Ws' },
+    { title: 'Aggressive Hip Hop Workout Mix 2026', sub: '44분 · 강한 비트 · 웨이트/인터벌', url: 'https://www.youtube.com/watch?v=tKzfORciDjY' },
+    { title: 'NO RECOVERY WINDOW · 하드 랩 50곡', sub: '1시간 42분 · 쉼 없는 고강도 랩 플리', url: 'https://www.youtube.com/watch?v=br5CFytcVpw' },
+    { title: '에미넴·투팍·DMX 올드스쿨 짐 힙합', sub: '15분 단기 폭발 · 고중량/스프린트', url: 'https://www.youtube.com/watch?v=-LUJOanNOoY' },
+    { title: '트랩-락 & 힙합 논스톱 1시간 플리', sub: '58분 · 강렬한 베이스 & 리듬감', url: 'https://www.youtube.com/watch?v=vJhkzmJoRLk' },
+    { title: '켄드릭 라마·21새비지·드레이크 50곡 플리', sub: '최신 미국 힙합 히트곡 모음', url: 'https://www.youtube.com/playlist?list=PLV3-VaS2sVqkEsOsXJv5BSzdk3pJQaLc1' },
+    { title: 'BEAST MODE 힙합·랩 8시간 논스톱', sub: '끊기지 않는 다크 트랩/하드 랩', url: 'https://www.youtube.com/watch?v=jzozM1e7pgY' }
+  ];
+  const HH_ARTISTS = [
+    'Eminem', '2Pac', 'Kendrick Lamar', 'Travis Scott', 'Drake', '50 Cent', 'DMX',
+    'Kanye West', 'J. Cole', 'Future', 'Metro Boomin', 'Jay-Z', 'Nas', 'Snoop Dogg',
+    'Dr. Dre', 'Pop Smoke', '21 Savage', 'Central Cee', 'A$AP Rocky', 'NF',
+    'Run The Jewels', 'Lil Wayne', 'Meek Mill', 'Nipsey Hussle', 'Logic',
+    '박재범 Jay Park', '지코 ZICO', '창모 CHANGMO', '비와이 BewhY', '빈지노 Beenzino',
+    '이센스 E SENS', '기리보이', '저스디스 JUSTHIS', '다이나믹 듀오', '에픽하이', '도끼 Dok2'
+  ];
+  const HH_THEMES = [
+    { label: '고중량 웨이트 믹스', q: 'gym workout mix' },
+    { label: '러닝 페이스 힙합', q: 'running workout hip hop playlist' },
+    { label: '하드 트레이닝 동기부여', q: 'workout motivation rap mix' },
+    { label: '올드스쿨·붐뱁 운동 플리', q: 'hip hop gym playlist' },
+    { label: '인터벌 폭발 비트', q: 'cardio HIIT rap mix' },
+    { label: '무한 펌핑 트랩 비트', q: 'trap workout gym music' },
+    { label: '데드리프트·풀업 에너지', q: 'aggressive rap gym workout' },
+    { label: '지방연소 40분 논스톱', q: '40 min hip hop workout mix' },
+    { label: '챔피언 마인드셋 플리', q: 'beast mode hip hop workout' },
+    { label: '새벽·야간 집중 힙합', q: 'late night gym rap playlist' }
+  ];
+  const HIPHOP_MIXES = [...VERIFIED_HIPHOP];
+  for (let i = 0; HIPHOP_MIXES.length < 365; i++) {
+    const artist = HH_ARTISTS[i % HH_ARTISTS.length];
+    const theme = HH_THEMES[Math.floor(i / HH_ARTISTS.length) % HH_THEMES.length];
+    const query = encodeURIComponent(`${artist} ${theme.q}`);
+    HIPHOP_MIXES.push({
+      title: `${artist} · ${theme.label}`,
+      sub: `365 추천 #${HIPHOP_MIXES.length + 1} · 유튜브 맞춤 검색 바로가기`,
+      url: `https://www.youtube.com/results?search_query=${query}`
+    });
+  }
+  let musicIdx = 0;
+  function renderMusic() {
+    const custom = getJSON('workout_custom_hiphop', null);
+    const m = (musicIdx === 0 && custom) ? custom : HIPHOP_MIXES[musicIdx % 365];
+    document.getElementById('musicTitle').textContent = m.title;
+    document.getElementById('musicSub').textContent = m.sub;
+    document.getElementById('musicLink').setAttribute('href', m.url);
+  }
+  renderMusic();
+  document.getElementById('shuffleMusicBtn').addEventListener('click', () => {
+    musicIdx = Math.floor(Math.random() * 365);
+    renderMusic();
+  });
+
+  let activeDayId = sessionStorage.getItem('workout_active_day') || 'day1';
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function getJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function setJSON(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  // Weight Management
+  function renderWeight() {
+    const profile = getJSON('workout_profile', { startKg: 95.0, currentKg: 95.0, targetKg: 76.0, heightCm: 179 });
+    const now = Number(profile.currentKg || 95.0);
+    const start = Number(profile.startKg || 95.0);
+    const target = Number(profile.targetKg || 76.0);
+    const totalDiff = Math.max(0.1, start - target);
+    const doneDiff = Math.max(0, start - now);
+    const pct = Math.min(100, Math.max(0, (doneDiff / totalDiff) * 100));
+    const remain = Math.max(0, now - target);
+
+    document.getElementById('currentWeightText').textContent = now.toFixed(1);
+    document.getElementById('weightInput').value = now.toFixed(1);
+    document.getElementById('weightProgress').style.width = pct.toFixed(1) + '%';
+    document.getElementById('remainText').innerHTML =
+      `남은 감량: <strong>${remain.toFixed(1)}kg</strong> (${pct.toFixed(0)}% 달성)`;
+  }
+
+  document.getElementById('saveWeightBtn').addEventListener('click', () => {
+    const val = parseFloat(document.getElementById('weightInput').value);
+    if (isNaN(val) || val < 40 || val > 200) return showToast('체중을 확인해 주세요');
+    const profile = getJSON('workout_profile', { startKg: 95.0, currentKg: 95.0, targetKg: 76.0, heightCm: 179 });
+    profile.currentKg = val;
+    setJSON('workout_profile', profile);
+    const logs = getJSON('workout_weight_log', []);
+    const idx = logs.findIndex(x => x.date === todayStr);
+    if (idx >= 0) logs[idx].kg = val;
+    else logs.unshift({ date: todayStr, kg: val });
+    setJSON('workout_weight_log', logs.slice(0, 60));
+    renderWeight();
+    showToast(`${val.toFixed(1)}kg 기록 완료!`);
+  });
+
+  // AI Challenge Calculator
+  function getAiChallenge(ex, saved) {
+    const best = saved.best || null;
+    const todaySets = saved.todaySets || null;
+    const targetSets = ex.defaultTarget;
+
+    if (ex.type === 'barbell') {
+      const baseKg = best ? best.kg : ex.defaultKg;
+      const baseReps = best ? best.reps : targetSets;
+      const baseSum = baseReps.reduce((a, b) => a + b, 0);
+      const minRep = Math.min(...baseReps);
+      // If all 5 sets reached >= 10 reps, challenge +2.5kg; else challenge +3 total reps
+      let nextKg = baseKg;
+      let nextDesc = '';
+      if (best && minRep >= 10) {
+        nextKg = baseKg + 2;
+        nextDesc = `무게 증량 도전: ${nextKg}kg × 5세트 (각 8~10회)`;
+      } else {
+        const goalSum = best ? baseSum + 3 : baseSum;
+        nextDesc = `볼륨 도전: ${nextKg}kg 유지 · 5세트 합계 ${goalSum}회 이상`;
+      }
+      const todaySum = todaySets ? todaySets.reduce((a, b) => a + (Number(b.reps) || 0), 0) : 0;
+      const todayVol = todaySets ? todaySets.reduce((a, b) => a + ((Number(b.kg) || 0) * (Number(b.reps) || 0)), 0) : 0;
+      const bestVol = best ? best.reps.reduce((a, b) => a + (best.kg * b), 0) : 0;
+      const cleared = todaySets && todayVol > 0 && (!best || todayVol >= bestVol + 10);
+      return { nextDesc, cleared, todaySum, todayVol, bestVol };
+    } else {
+      const baseReps = best ? best.reps : targetSets;
+      const baseSum = baseReps.reduce((a, b) => a + b, 0);
+      const step = ex.unit === '초' ? 15 : 5;
+      const nextSum = best ? baseSum + step : baseSum;
+      const perSet = Math.ceil(nextSum / 5);
+      const nextDesc = `AI 도전 목표: 5세트 합계 ${nextSum}${ex.unit} (세트당 약 ${perSet}${ex.unit})`;
+      const todaySum = todaySets ? todaySets.reduce((a, b) => a + (Number(b) || 0), 0) : 0;
+      const cleared = todaySets && todaySum >= nextSum;
+      return { nextDesc, cleared, todaySum, baseSum, nextSum };
+    }
+  }
+
+  function getCustomExercises(dayId) {
+    const all = getJSON('workout_custom_exercises', {});
+    return all[dayId] || [];
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById('dayTabs');
+    wrap.innerHTML = '';
+    DAYS.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (d.id === activeDayId ? ' active' : '');
+      btn.innerHTML = `${d.name}<span>${d.sub}</span>`;
+      btn.addEventListener('click', () => {
+        activeDayId = d.id;
+        sessionStorage.setItem('workout_active_day', activeDayId);
+        renderTabs();
+        renderDay();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderDay() {
+    const day = DAYS.find(d => d.id === activeDayId) || DAYS[0];
+    const grid = document.getElementById('mainGrid');
+    grid.innerHTML = '';
+
+    const exercises = [...day.exercises, ...getCustomExercises(day.id)];
+    const profile = getJSON('workout_profile', { currentKg: 95.0 });
+    const userKg = Number(profile.currentKg || 95.0);
+
+    exercises.forEach(ex => {
+      if (ex.type === 'cardio') {
+        const card = document.createElement('div');
+        card.className = 'card full-span';
+        const cardioKey = `workout_cardio_${ex.id}`;
+        const saved = getJSON(cardioKey, { logs: [] });
+        const todayLog = saved.logs.find(l => l.date === todayStr);
+
+        const isWalk = ex.mode === 'walk';
+        card.innerHTML = `
+          <div class="ex-head">
+            <h3 class="ex-title">🏃 ${ex.name}</h3>
+            <span class="ex-badge cardio">${isWalk ? '회복·지방연소 걷기' : '살빼기 러닝 가이드'}</span>
+          </div>
+          <div class="pace-grid">
+            <div class="pace-box">
+              <h4>🐢 ${isWalk ? '기본 빠른걷기' : '느린 달리기 (지방연소 Zone 2)'}</h4>
+              <div class="pace-speed">${isWalk ? '5.8 ~ 6.3 km/h' : '6.5 ~ 7.5 km/h'}</div>
+              <p>${isWalk ? '경사 2~3% 추천 · 40분 약 250~300kcal' : '1km 8~9분대 · 짧은 대화 가능 · 무릎 부담 최소'}</p>
+            </div>
+            <div class="pace-box">
+              <h4>⚡ ${isWalk ? '파워 워킹 (심박 부스트)' : '적당한 빠른 달리기'}</h4>
+              <div class="pace-speed">${isWalk ? '6.5 ~ 7.0 km/h' : '8.5 ~ 9.5 km/h'}</div>
+              <p>${isWalk ? '팔 크게 흔들기 · 40분 약 320kcal' : '1km 6분20초~7분 · 심폐·칼로리 소모 극대화'}</p>
+            </div>
+          </div>
+          ${!isWalk ? `
+          <div class="interval-bar">
+            <strong>💡 ${ex.targetMin}분 살빼기 추천 조합 (${userKg.toFixed(0)}kg 기준):</strong>
+            워밍업 걷기 5분 → <strong>[느리게 3분(7.0) + 빠르게 1분30초(9.0)] × ${ex.targetMin >= 40 ? 6 : 4}세트</strong> → 정리 걷기 5분 (약 ${Math.round(userKg * 0.115 * ex.targetMin)} kcal 소모)
+          </div>` : ''}
+          <div class="cardio-timer-box">
+            <div class="cardio-timer-top">
+              <div>
+                <div style="font-size:11px;color:var(--muted);font-weight:700;" id="ctPhase_${ex.id}">타이머 세팅 후 시작 (완료 시 자동 기록)</div>
+                <div class="cardio-clock" id="ctClock_${ex.id}">${String(ex.targetMin).padStart(2,'0')}:00</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-sm" id="ctStart_${ex.id}">▶ 시작</button>
+                <button class="btn btn-sm" style="background:var(--accent-2);" id="ctCheer_${ex.id}">🔥 힘내라</button>
+                <button class="btn btn-ghost btn-sm" id="ctReset_${ex.id}">초기화</button>
+                <button class="btn btn-ghost btn-sm" id="ctVoice_${ex.id}">🔊 음성 ON</button>
+              </div>
+            </div>
+            <div class="coach-msg" id="ctCoach_${ex.id}">💬 코치: "준비되시면 시작을 누르세요! 중간중간 페이스를 음성으로 알려드릴게요."</div>
+          </div>
+          <div class="cardio-inputs">
+            <div class="field">
+              <label>운동 시간 (분)</label>
+              <input type="number" id="cmin_${ex.id}" value="${todayLog ? todayLog.min : ex.targetMin}">
+            </div>
+            <div class="field">
+              <label>평균 속도 (km/h)</label>
+              <input type="number" step="0.1" id="cspd_${ex.id}" value="${todayLog ? todayLog.speed : (isWalk ? 6.0 : 7.5)}">
+            </div>
+            <button class="btn" id="csave_${ex.id}">기록</button>
+          </div>
+          <div class="history-list" id="chist_${ex.id}">
+            ${saved.logs.slice(0, 4).map(l => `
+              <div class="hist-item">
+                <span>${l.date} · ${l.min}분 · ${l.speed}km/h</span>
+                <strong>약 ${l.kcal} kcal</strong>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        grid.appendChild(card);
+
+        card.querySelector(`#csave_${ex.id}`).addEventListener('click', () => {
+          const min = parseFloat(card.querySelector(`#cmin_${ex.id}`).value) || 0;
+          const speed = parseFloat(card.querySelector(`#cspd_${ex.id}`).value) || 0;
+          if (min <= 0) return showToast('시간을 입력해 주세요');
+          saveCardioEntry(min, speed);
+        });
+
+        function saveCardioEntry(min, speed) {
+          const met = speed >= 8.5 ? 9.0 : (speed >= 6.5 ? 7.0 : 4.3);
+          const kcal = Math.round(met * 3.5 * userKg / 200 * min);
+          const nextLogs = saved.logs.filter(l => l.date !== todayStr);
+          nextLogs.unshift({ date: todayStr, min, speed, kcal });
+          setJSON(cardioKey, { logs: nextLogs.slice(0, 30) });
+          showToast(`${min}분 · 약 ${kcal}kcal 자동 기록 완료!`);
+          renderDay();
+        }
+
+        // Cardio Timer + Coach Voice Motivation
+        let ctTotal = (parseInt(card.querySelector(`#cmin_${ex.id}`).value, 10) || ex.targetMin) * 60;
+        let ctLeft = ctTotal;
+        let ctTimer = null;
+        let ctVoiceOn = true;
+        const ctClock = card.querySelector(`#ctClock_${ex.id}`);
+        const ctPhase = card.querySelector(`#ctPhase_${ex.id}`);
+        const ctCoach = card.querySelector(`#ctCoach_${ex.id}`);
+        const ctStartBtn = card.querySelector(`#ctStart_${ex.id}`);
+        const ctVoiceBtn = card.querySelector(`#ctVoice_${ex.id}`);
+
+        const HARD_CHEERS = [
+          '지금 제일 힘든 순간 맞습니다! 여기서 딱 1분만 더 버티면 체지방이 타기 시작해요!',
+          '다리가 무거워도 호흡만 일정하게 유지하세요. 76킬로의 내가 지금 만들어지고 있습니다!',
+          '포기하고 싶은 이 고비만 넘기면 끝까지 갈 수 있어요. 한 발만 더 내디뎌 봅시다!',
+          '어제의 나보다 이미 앞서가고 있어요! 자세 세우고 끝까지 완주합시다!'
+        ];
+        let cheerIdx = 0;
+
+        card.querySelector(`#ctCheer_${ex.id}`).addEventListener('click', () => {
+          speakCoach(HARD_CHEERS[cheerIdx % HARD_CHEERS.length]);
+          cheerIdx += 1;
+        });
+
+        function speakCoach(text) {
+          ctCoach.textContent = `💬 코치: "${text}"`;
+          if (!ctVoiceOn || !('speechSynthesis' in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ko-KR';
+            u.rate = 1.02;
+            window.speechSynthesis.speak(u);
+          } catch {}
+        }
+
+        function fmtMS(sec) {
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          return `${m}:${s}`;
+        }
+
+        card.querySelector(`#cmin_${ex.id}`).addEventListener('change', (e) => {
+          if (ctTimer) return;
+          const m = Math.max(1, parseInt(e.target.value, 10) || ex.targetMin);
+          ctTotal = m * 60;
+          ctLeft = ctTotal;
+          ctClock.textContent = fmtMS(ctLeft);
+        });
+
+        ctVoiceBtn.addEventListener('click', () => {
+          ctVoiceOn = !ctVoiceOn;
+          ctVoiceBtn.textContent = ctVoiceOn ? '🔊 음성 ON' : '🔇 음소거';
+          if (!ctVoiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+
+        card.querySelector(`#ctReset_${ex.id}`).addEventListener('click', () => {
+          clearInterval(ctTimer);
+          ctTimer = null;
+          const m = Math.max(1, parseInt(card.querySelector(`#cmin_${ex.id}`).value, 10) || ex.targetMin);
+          ctTotal = m * 60;
+          ctLeft = ctTotal;
+          ctClock.textContent = fmtMS(ctLeft);
+          ctStartBtn.textContent = '▶ 시작';
+          ctPhase.textContent = '타이머 세팅 후 시작 (완료 시 자동 기록)';
+        });
+
+        ctStartBtn.addEventListener('click', () => {
+          if (ctTimer) {
+            clearInterval(ctTimer);
+            ctTimer = null;
+            ctStartBtn.textContent = '▶ 계속';
+            return;
+          }
+          ctStartBtn.textContent = '⏸ 일시정지';
+          if (ctLeft === ctTotal) {
+            speakCoach(isWalk
+              ? '출발합니다! 보폭을 조금 넓히고 팔을 힘차게 흔들어 주세요.'
+              : '좋습니다! 76킬로 목표까지 오늘도 한 걸음 더 가는 거예요. 워밍업 가볍게 시작합시다!');
+          }
+          ctTimer = setInterval(() => {
+            ctLeft -= 1;
+            const elapsed = ctTotal - ctLeft;
+            ctClock.textContent = fmtMS(Math.max(0, ctLeft));
+
+            if (!isWalk && ctTotal >= 900) {
+              if (elapsed < 300) {
+                ctPhase.textContent = '🚶 워밍업 걷기 (5.8 km/h)';
+              } else if (ctLeft <= 300) {
+                ctPhase.textContent = '🚶 정리 걷기 쿨다운';
+                if (ctLeft === 300) speakCoach('마지막 5분 정리 걷기입니다! 오늘 정말 잘 달리셨어요.');
+              } else {
+                const cyclePos = (elapsed - 300) % 270; // 180s slow + 90s fast
+                const isFast = cyclePos >= 180;
+                ctPhase.textContent = isFast ? '⚡ 빠르게 달리기 (8.5~9.5 km/h)' : '🐢 느리게 지방연소 (6.5~7.5 km/h)';
+                if (cyclePos === 0 && elapsed > 300) {
+                  speakCoach('호흡 고르면서 3분간 7킬로대로 편하게 달릴게요. 지금 지방이 타는 구간입니다!');
+                } else if (cyclePos === 180) {
+                  speakCoach('자, 1분 30초 빠르게 치고 나갑니다! 할 수 있어요, 리듬 타세요!');
+                }
+              }
+            } else {
+              ctPhase.textContent = isWalk ? '🚶 빠른걷기 진행 중' : '🏃 러닝 진행 중';
+            }
+
+            if (ctLeft === Math.floor(ctTotal * 0.5)) {
+              speakCoach('딱 절반 왔습니다! 포기하고 싶을 때가 지방이 제일 잘 빠지는 순간이에요.');
+            } else if (ctLeft === Math.floor(ctTotal * 0.3)) {
+              speakCoach('지금이 제일 힘든 고비 구간입니다! 여기서 버티는 게 진짜 살 빠지는 시간이에요. 할 수 있어요!');
+            } else if (ctLeft === Math.floor(ctTotal * 0.15)) {
+              speakCoach('이제 거의 다 왔어요! 호흡 고르고 마지막 스퍼트 준비합시다!');
+            } else if (ctLeft === 180 && isWalk) {
+              speakCoach('3분 남았습니다! 마지막까지 자세 세우고 끝까지 걸어봅시다.');
+            } else if (ctLeft === 60) {
+              speakCoach('마지막 1분입니다! 끝까지 파이팅!');
+            }
+
+            if (ctLeft <= 0) {
+              clearInterval(ctTimer);
+              ctTimer = null;
+              ctStartBtn.textContent = '✅ 완료';
+              ctPhase.textContent = '🎉 유산소 목표 완료!';
+              playBeep();
+              speakCoach('수고하셨습니다! 오늘 유산소 완벽하게 완료했어요. 기록 저장할게요!');
+              const minDone = Math.max(1, Math.round(ctTotal / 60));
+              const spdDone = parseFloat(card.querySelector(`#cspd_${ex.id}`).value) || (isWalk ? 6.0 : 7.5);
+              saveCardioEntry(minDone, spdDone);
+            }
+          }, 1000);
+        });
+        return;
+      }
+
+      // Strength / Abs 5-Set Card
+      const exKey = `workout_ex_${ex.id}`;
+      const saved = getJSON(exKey, { best: null, todayDate: null, todaySets: null });
+      const isToday = saved.todayDate === todayStr;
+      const workingSaved = {
+        best: saved.best,
+        todaySets: isToday ? saved.todaySets : null
+      };
+      const ai = getAiChallenge(ex, workingSaved);
+
+      const badgeText = ex.type === 'barbell' ? '덤벨 · 5세트' : (ex.type === 'abs' ? '복근 맨몸 · 5세트' : '맨손 · 5세트');
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      let setsHtml = '';
+      for (let i = 0; i < 5; i++) {
+        if (ex.type === 'barbell') {
+          const curKg = (isToday && saved.todaySets && saved.todaySets[i]) ? saved.todaySets[i].kg : (saved.best ? saved.best.kg : ex.defaultKg);
+          const curRep = (isToday && saved.todaySets && saved.todaySets[i]) ? saved.todaySets[i].reps : ex.defaultTarget[i];
+          setsHtml += `
+            <div class="set-cell">
+              <div class="set-label">${i + 1}세트</div>
+              <input class="set-input barbell-kg" type="number" step="1" data-set="${i}" data-field="kg" value="${curKg}" aria-label="${i+1}세트 kg">
+              <input class="set-input" type="number" data-set="${i}" data-field="reps" value="${curRep}" aria-label="${i+1}세트 횟수">
+              <div class="set-sub">kg / 회</div>
+            </div>
+          `;
+        } else {
+          const curVal = (isToday && saved.todaySets) ? saved.todaySets[i] : ex.defaultTarget[i];
+          setsHtml += `
+            <div class="set-cell">
+              <div class="set-label">${i + 1}세트</div>
+              <input class="set-input" type="number" data-set="${i}" value="${curVal}" aria-label="${i+1}세트">
+              <div class="set-sub">${ex.unit}</div>
+            </div>
+          `;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="ex-head">
+          <h3 class="ex-title">${ex.name}</h3>
+          <span class="ex-badge ${ex.type}">${badgeText}</span>
+        </div>
+        <div class="ai-box ${ai.cleared ? 'cleared' : ''}">
+          <div class="ai-box-top">
+            <span>${ai.cleared ? '🎉 AI 도전 달성!' : '🔥 AI 다음 도전'}</span>
+            <span>${saved.best ? '이전 최고 있음' : '첫 기록 대기'}</span>
+          </div>
+          <p>${ai.nextDesc}</p>
+        </div>
+        <div class="sets-grid">${setsHtml}</div>
+        <div class="ex-foot">
+          <span>오늘: <strong id="sum_${ex.id}">${isToday ? (ex.type === 'barbell' ? `${ai.todayVol}kg 볼륨` : `${ai.todaySum}${ex.unit}`) : '미저장'}</strong></span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" id="rest_${ex.id}">⏱ 1분 휴식</button>
+            <button class="btn btn-sm" id="save_${ex.id}">5세트 저장</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+
+      card.querySelector(`#rest_${ex.id}`).addEventListener('click', () => {
+        startRestTimer(60, ex.name);
+      });
+
+      card.querySelector(`#save_${ex.id}`).addEventListener('click', () => {
+        if (ex.type === 'barbell') {
+          const sets = [];
+          for (let i = 0; i < 5; i++) {
+            const kg = parseFloat(card.querySelector(`input[data-set="${i}"][data-field="kg"]`).value) || 0;
+            const reps = parseInt(card.querySelector(`input[data-set="${i}"][data-field="reps"]`).value, 10) || 0;
+            sets.push({ kg, reps });
+          }
+          const vol = sets.reduce((a, b) => a + b.kg * b.reps, 0);
+          const bestVol = saved.best ? saved.best.reps.reduce((a, b) => a + saved.best.kg * b, 0) : 0;
+          const maxKg = Math.max(...sets.map(s => s.kg));
+          const nextBest = (!saved.best || vol >= bestVol)
+            ? { kg: maxKg, reps: sets.map(s => s.reps) }
+            : saved.best;
+          setJSON(exKey, { best: nextBest, todayDate: todayStr, todaySets: sets });
+          showToast(`${ex.name} 저장! (총 ${vol}kg 볼륨)`);
+        } else {
+          const sets = [];
+          for (let i = 0; i < 5; i++) {
+            sets.push(parseInt(card.querySelector(`input[data-set="${i}"]`).value, 10) || 0);
+          }
+          const sum = sets.reduce((a, b) => a + b, 0);
+          const bestSum = saved.best ? saved.best.reps.reduce((a, b) => a + b, 0) : 0;
+          const nextBest = (!saved.best || sum >= bestSum) ? { reps: sets } : saved.best;
+          setJSON(exKey, { best: nextBest, todayDate: todayStr, todaySets: sets });
+          showToast(`${ex.name} ${sum}${ex.unit} 저장! AI 목표 갱신`);
+        }
+        renderDay();
+      });
+    });
+
+    // Add Custom Exercise Card
+    const addCard = document.createElement('div');
+    addCard.className = 'card full-span';
+    addCard.innerHTML = `
+      <div class="ex-head">
+        <h3 class="ex-title">➕ 이 날 루틴에 종목 추가</h3>
+        <span class="ex-badge">5세트 자동 생성</span>
+      </div>
+      <div class="add-form">
+        <div class="field">
+          <label>운동 이름 (예: 덤벨 로우, 턱걸이)</label>
+          <input type="text" id="newExName" placeholder="운동명 입력">
+        </div>
+        <div class="field">
+          <label>유형</label>
+          <select id="newExType">
+            <option value="body">맨손 (회)</option>
+            <option value="barbell">덤벨 (kg×회)</option>
+            <option value="abs">복근 (회)</option>
+          </select>
+        </div>
+        <button class="btn" id="addExBtn">추가</button>
+      </div>
+    `;
+    grid.appendChild(addCard);
+
+    addCard.querySelector('#addExBtn').addEventListener('click', () => {
+      const name = addCard.querySelector('#newExName').value.trim();
+      const type = addCard.querySelector('#newExType').value;
+      if (!name) return showToast('운동 이름을 입력해 주세요');
+      const all = getJSON('workout_custom_exercises', {});
+      const list = all[day.id] || [];
+      list.push({
+        id: 'custom_' + Date.now(),
+        name,
+        type,
+        unit: '회',
+        defaultKg: 30,
+        defaultTarget: [10, 10, 10, 10, 10]
+      });
+      all[day.id] = list;
+      setJSON('workout_custom_exercises', all);
+      showToast(`${name} 추가됨!`);
+      renderDay();
+    });
+  }
+
+  renderWeight();
+  renderTimeHistory();
+  renderTabs();
+  renderDay();
+
+  // Workout Timer & Time Log
+  let timerSec = Number(sessionStorage.getItem('workout_timer_sec') || 0);
+  let timerInterval = null;
+
+  function fmtSec(s) {
+    const h = String(Math.floor(s / 3600)).padStart(2, '0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return `${h}:${m}:${sec}`;
+  }
+  function updateTimerUI() {
+    document.getElementById('timerDisplay').textContent = fmtSec(timerSec);
+  }
+  function renderTimeHistory() {
+    const logs = getJSON('workout_time_logs', []);
+    const box = document.getElementById('timeHistoryList');
+    if (!logs.length) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = logs.slice(0, 5).map(l => `
+      <div class="hist-item">
+        <span>${l.date} · ${l.dayName}</span>
+        <strong>${l.min}분</strong>
+      </div>
+    `).join('');
+  }
+  updateTimerUI();
+
+  document.getElementById('timerToggleBtn').addEventListener('click', () => {
+    const btn = document.getElementById('timerToggleBtn');
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = '계속';
+    } else {
+      btn.textContent = '일시정지';
+      timerInterval = setInterval(() => {
+        timerSec += 1;
+        sessionStorage.setItem('workout_timer_sec', String(timerSec));
+        updateTimerUI();
+      }, 1000);
+    }
+  });
+
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerSec = 0;
+    sessionStorage.setItem('workout_timer_sec', '0');
+    document.getElementById('timerToggleBtn').textContent = '시작';
+    updateTimerUI();
+  });
+
+  document.getElementById('saveTimeBtn').addEventListener('click', () => {
+    const manual = parseInt(document.getElementById('manualMinInput').value, 10);
+    const min = (!isNaN(manual) && manual > 0) ? manual : Math.max(1, Math.round(timerSec / 60));
+    if (isNaN(manual) && timerSec === 0) return showToast('타이머를 돌리거나 분을 입력해 주세요');
+    const dayObj = DAYS.find(d => d.id === activeDayId) || DAYS[0];
+    const logs = getJSON('workout_time_logs', []);
+    const idx = logs.findIndex(l => l.date === todayStr && l.dayId === dayObj.id);
+    const entry = { date: todayStr, dayId: dayObj.id, dayName: dayObj.name, min };
+    if (idx >= 0) logs[idx] = entry;
+    else logs.unshift(entry);
+    setJSON('workout_time_logs', logs.slice(0, 30));
+    document.getElementById('manualMinInput').value = '';
+    renderTimeHistory();
+    showToast(`${min}분 운동 시간 저장 완료!`);
+  });
+
+  // 1-Minute Set Rest Timer
+  let restLeft = 60;
+  let restInterval = null;
+  const restBar = document.getElementById('restBar');
+  const restSecEl = document.getElementById('restSec');
+  const restLabelEl = document.getElementById('restLabel');
+
+  function playBeep() {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    } catch {}
+  }
+
+  function renderRest() {
+    const m = String(Math.floor(restLeft / 60)).padStart(2, '0');
+    const s = String(restLeft % 60).padStart(2, '0');
+    restSecEl.textContent = `${m}:${s}`;
+  }
+
+  function startRestTimer(sec, label) {
+    clearInterval(restInterval);
+    restLeft = sec;
+    restBar.classList.add('active');
+    restBar.classList.remove('done');
+    restLabelEl.textContent = label ? `${label} · 세트 휴식` : '세트 간 휴식';
+    renderRest();
+    restInterval = setInterval(() => {
+      restLeft -= 1;
+      if (restLeft <= 0) {
+        clearInterval(restInterval);
+        restInterval = null;
+        restLeft = 0;
+        renderRest();
+        restBar.classList.add('done');
+        restLabelEl.textContent = '휴식 끝! 다음 세트 시작 🔥';
+        playBeep();
+        showToast('1분 휴식 완료! 다음 세트 시작');
+      } else {
+        renderRest();
+      }
+    }, 1000);
+  }
+
+  document.getElementById('restMinusBtn').addEventListener('click', () => {
+    restLeft = Math.max(5, restLeft - 15);
+    renderRest();
+  });
+  document.getElementById('restPlusBtn').addEventListener('click', () => {
+    restLeft += 15;
+    renderRest();
+  });
+  document.getElementById('restRestartBtn').addEventListener('click', () => {
+    startRestTimer(60, '');
+  });
+  document.getElementById('restCloseBtn').addEventListener('click', () => {
+    clearInterval(restInterval);
+    restInterval = null;
+    restBar.classList.remove('active');
+  });
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
